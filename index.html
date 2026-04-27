@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>郝亮课题组经费管理 / Lab Fund Management</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --green:#1a6b4a;--green-light:#E1F5EE;--green-mid:#0F6E56;
+  --border:#e0e0e0;--text:#1a1a1a;--text2:#666;--text3:#999;
+  --radius:12px;--radius-sm:8px;--bg:#f0f2f5;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Helvetica Neue',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+.app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:70px;}
+
+/* LOGIN */
+#login-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(160deg,#1a6b4a,#0a3828);padding:24px;position:relative;}
+.login-logo{font-size:52px;margin-bottom:12px;}
+.login-title{color:white;font-size:20px;font-weight:700;text-align:center;margin-bottom:4px;}
+.login-sub{color:rgba(255,255,255,0.55);font-size:12px;text-align:center;margin-bottom:36px;line-height:1.6;}
+.login-card{background:white;border-radius:20px;padding:28px 24px;width:100%;max-width:360px;}
+.lbl{font-size:12px;color:var(--text2);margin-bottom:5px;font-weight:500;display:block;}
+.inp{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:15px;font-family:inherit;outline:none;margin-bottom:14px;color:var(--text);}
+.inp:focus{border-color:var(--green);}
+.login-btn{width:100%;padding:14px;background:var(--green);color:white;border:none;border-radius:var(--radius-sm);font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;}
+.login-err{color:#c0392b;font-size:12px;text-align:center;margin-top:10px;min-height:16px;}
+.lang-fab{position:absolute;top:20px;right:20px;background:rgba(255,255,255,0.18);color:white;border:none;padding:6px 14px;border-radius:20px;font-size:12px;cursor:pointer;font-family:inherit;}
+
+/* TOPBAR */
+.topbar{background:var(--green);color:white;padding:12px 16px 10px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+.topbar-title{font-size:14px;font-weight:700;line-height:1.3;}
+.topbar-sub{font-size:10px;opacity:0.75;margin-top:1px;}
+.topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.tb-lang{background:rgba(255,255,255,0.18);border:none;color:white;padding:4px 10px;border-radius:12px;font-size:11px;cursor:pointer;font-family:inherit;}
+.tb-logout{font-size:11px;opacity:0.75;cursor:pointer;text-decoration:underline;border:none;background:none;color:white;font-family:inherit;}
+
+/* TABS */
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:white;border-top:0.5px solid var(--border);display:flex;z-index:50;}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 2px 10px;font-size:9px;color:var(--text3);cursor:pointer;line-height:1.3;}
+.tab.active{color:var(--green);}
+.tab svg{margin-bottom:3px;}
+
+/* PAGES */
+.page{display:none;padding:12px;}
+.page.active{display:block;}
+
+/* CARDS */
+.card{background:white;border-radius:var(--radius);padding:16px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,0.06);}
+.card-title{font-size:14px;font-weight:700;margin-bottom:12px;line-height:1.4;}
+.sec{font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;margin:14px 0 8px;}
+
+/* STATS */
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.sc{background:white;border-radius:var(--radius);padding:14px;box-shadow:0 1px 3px rgba(0,0,0,0.06);}
+.sv{font-size:21px;font-weight:700;}
+.sl{font-size:11px;color:var(--text2);margin-top:3px;line-height:1.4;}
+
+/* PROGRESS */
+.pb{height:8px;background:#eee;border-radius:4px;overflow:hidden;margin:8px 0;}
+.pf{height:100%;background:var(--green);border-radius:4px;}
+
+/* BADGES */
+.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:600;}
+.bp{background:#FFF3CD;color:#7a5700;}
+.bs{background:#e8d5f7;color:#5b2d8e;}
+.ba{background:#D4EDDA;color:#155724;}
+.br{background:#F8D7DA;color:#721c24;}
+.bm{background:#D1ECF1;color:#0c5460;}
+
+/* REQ ITEMS */
+.ri{border-bottom:0.5px solid var(--border);padding:12px 0;}
+.ri:last-child{border-bottom:none;padding-bottom:0;}
+.rr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:3px;}
+.rn{font-size:13px;font-weight:600;}
+.rm{font-size:11px;color:var(--text2);margin-bottom:3px;line-height:1.5;}
+.rp{font-size:12px;color:var(--text2);}
+.ract{display:flex;gap:8px;margin-top:10px;}
+
+/* BUTTONS */
+.btn{padding:9px 16px;border-radius:var(--radius-sm);border:1px solid var(--border);font-size:13px;cursor:pointer;font-family:inherit;font-weight:500;background:white;color:var(--text);}
+.btn:active{opacity:0.8;}
+.btn-ok{background:var(--green);color:white;border-color:var(--green);}
+.btn-no{background:#F8D7DA;color:#721c24;border-color:#f5c6cb;}
+.btn-full{width:100%;padding:13px;font-size:14px;font-weight:600;border-radius:var(--radius-sm);cursor:pointer;font-family:inherit;border:none;display:block;}
+.btn-primary{background:var(--green);color:white;}
+.btn-secondary{background:white;color:var(--green);border:1.5px solid var(--green) !important;border:none;margin-top:8px;}
+
+/* FORMS */
+.fg{margin-bottom:14px;}
+.fl{font-size:12px;font-weight:500;color:var(--text2);margin-bottom:5px;display:block;}
+.fi{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;font-family:inherit;outline:none;background:white;color:var(--text);}
+.fi:focus{border-color:var(--green);}
+select.fi{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23888' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;}
+textarea.fi{resize:none;}
+
+/* HINT */
+.hint{padding:10px 12px;border-radius:var(--radius-sm);font-size:12px;margin-bottom:12px;line-height:1.5;}
+.hg{background:#E1F5EE;color:#0F6E56;}
+.ha{background:#FFF3CD;color:#7a5700;}
+.hw{background:#F8D7DA;color:#721c24;}
+
+/* PAY TOGGLE */
+.ptog{display:flex;background:#f0f2f5;border-radius:var(--radius-sm);padding:3px;margin-bottom:8px;}
+.pb2{flex:1;padding:8px 4px;text-align:center;font-size:12px;border-radius:6px;cursor:pointer;color:var(--text2);line-height:1.3;}
+.pb2.active{background:white;color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,0.1);}
+
+/* FLOW */
+.fs{display:flex;align-items:flex-start;gap:10px;padding:8px 0;}
+.fd{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+.fl2{width:2px;height:16px;background:var(--border);margin-left:13px;}
+
+/* LOG */
+.li{display:flex;gap:12px;padding:12px 0;border-bottom:0.5px solid var(--border);}
+.li:last-child{border-bottom:none;}
+.av{width:34px;height:34px;border-radius:50%;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--green-mid);flex-shrink:0;}
+.lb{flex:1;}
+.lt{display:flex;justify-content:space-between;align-items:baseline;}
+.ln{font-size:13px;font-weight:600;}
+.lamt{font-size:13px;font-weight:700;color:var(--green);}
+.ld{font-size:11px;color:var(--text2);margin:2px 0;line-height:1.4;}
+.ldate{font-size:10px;color:var(--text3);}
+
+/* REIMB */
+.ri2{background:white;border-radius:var(--radius);padding:14px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,0.06);}
+
+/* FILTER TAGS */
+.ftag{padding:5px 11px;border-radius:20px;font-size:11px;font-weight:500;cursor:pointer;background:white;color:var(--text2);border:1px solid var(--border);display:inline-block;margin:0 4px 6px 0;}
+.ftag.active{background:var(--green);color:white;border-color:var(--green);}
+
+/* MEMBER */
+.mi{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:0.5px solid var(--border);}
+.mi:last-child{border-bottom:none;}
+.mn{font-size:14px;font-weight:600;}
+.md{font-size:11px;color:var(--text2);margin-top:2px;line-height:1.5;}
+
+/* MODAL */
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;align-items:flex-end;justify-content:center;}
+.mo.open{display:flex;}
+.mbox{background:white;border-radius:20px 20px 0 0;padding:24px 20px;width:100%;max-width:430px;max-height:88vh;overflow-y:auto;}
+.mtitle{font-size:17px;font-weight:700;margin-bottom:16px;line-height:1.4;}
+
+/* TOAST */
+.toast{position:fixed;top:72px;left:50%;transform:translateX(-50%);background:rgba(20,20,20,0.88);color:white;padding:10px 20px;border-radius:24px;font-size:13px;z-index:500;opacity:0;transition:opacity 0.2s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;}
+.empty{text-align:center;padding:32px 16px;color:var(--text3);font-size:13px;}
+
+/* BILINGUAL HELPERS */
+.zh{display:block;} .en{display:block;font-size:0.88em;color:var(--text2);margin-top:1px;}
+.bi .en{font-size:0.85em;}
+</style>
+</head>
+<body>
+<div id="toast" class="toast"></div>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <button class="lang-fab" onclick="toggleLang()">EN / 中</button>
+  <div class="login-logo">🏛</div>
+  <div class="login-title">郝亮课题组 / Hao Liang Lab</div>
+  <div class="login-sub">南方科技大学 设计学院<br>SUSTech · School of Design</div>
+  <div class="login-card">
+    <label class="lbl" id="ll-name">姓名 / Name</label>
+    <input class="inp" type="text" id="login-name" placeholder="输入姓名 / Enter your name">
+    <label class="lbl" id="ll-pwd">密码 / Password</label>
+    <input class="inp" type="password" id="login-pwd" placeholder="输入密码 / Enter password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()" id="ll-btn">登录 / Login</button>
+    <div class="login-err" id="login-err"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="main-app" style="display:none;">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">郝亮课题组经费管理<br><span style="font-size:10px;font-weight:400;opacity:0.75;">Hao Liang Lab · Fund Management</span></div>
+      <div class="topbar-sub" id="tb-user"></div>
+    </div>
+    <div class="topbar-right">
+      <button class="tb-lang" onclick="toggleLang()">EN/中</button>
+      <button class="tb-logout" onclick="doLogout()" id="tl-btn">退出 / Logout</button>
+    </div>
+  </div>
+
+  <div class="page active" id="page-home"><div id="home-c"></div></div>
+  <div class="page" id="page-apply"><div id="apply-c"></div></div>
+  <div class="page" id="page-review"><div id="review-c"></div></div>
+  <div class="page" id="page-records"><div id="records-c"></div></div>
+
+  <div class="tabbar" id="tabbar">
+    <div class="tab active" id="tab-home" onclick="switchTab('home')">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+      首页<br>Home
+    </div>
+    <div class="tab" id="tab-apply" onclick="switchTab('apply')">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+      申请<br>Apply
+    </div>
+    <div class="tab" id="tab-review" onclick="switchTab('review')">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      审核<br>Review
+    </div>
+    <div class="tab" id="tab-records" onclick="switchTab('records')">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      记录<br>Records
+    </div>
+    <div class="tab" id="tab-settings" style="display:none;" onclick="switchTab('settings')">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      设置<br>Settings
+    </div>
+  </div>
+  <div class="page" id="page-settings" style="display:none;"><div id="settings-c"></div></div>
+</div>
+
+<!-- MODAL -->
+<div class="mo" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="mbox">
+    <div class="mtitle" id="modal-title"></div>
+    <div id="modal-body"></div>
+    <div id="modal-actions" style="margin-top:16px;"></div>
+  </div>
+</div>
+
+<script>
+// ── UTILS ─────────────────────────────────────────────────────
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function showToast(m){ var e=document.getElementById('toast'); e.textContent=m; e.classList.add('show'); setTimeout(function(){ e.classList.remove('show'); },2200); }
+function openModal(){ document.getElementById('modal').classList.add('open'); }
+function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+
+// ── BILINGUAL LABEL HELPER ────────────────────────────────────
+// Every label is rendered as zh + en stacked, so no lang switching needed for content
+// Language toggle only affects input placeholders and error messages
+var lang = 'zh';
+function toggleLang(){
+  lang = lang==='zh'?'en':'zh';
+  updateLoginLang();
+  if(currentUser) updateTopbarUser();
+}
+function updateLoginLang(){
+  var zh = lang==='zh';
+  document.getElementById('ll-name').textContent = zh ? '姓名 / Name' : 'Name / 姓名';
+  document.getElementById('ll-pwd').textContent = zh ? '密码 / Password' : 'Password / 密码';
+  document.getElementById('ll-btn').textContent = zh ? '登录 / Login' : 'Login / 登录';
+  document.getElementById('login-name').placeholder = zh ? '输入姓名 / Enter your name' : 'Enter your name / 输入姓名';
+  document.getElementById('login-pwd').placeholder = zh ? '输入密码 / Enter password' : 'Enter password / 输入密码';
+}
+
+// ── DATA ──────────────────────────────────────────────────────
+var cfg = { capital: 100000, threshold: 200, balance: 42800, spent: 57200 };
+
+var members = [
+  {id:1, name:'haoliang', pwd:'hl2024', role:'admin'},
+  {id:2, name:'chenbo', pwd:'cb2024', role:'admin'},
+  {id:3, name:'zhangming', pwd:'zm2024', role:'student'},
+  {id:4, name:'lixiao', pwd:'lx2024', role:'student'},
+  {id:5, name:'wangfang', pwd:'wf2024', role:'student'},
+  {id:6, name:'Tom', pwd:'tom2024', role:'student'}
+];
+var nextMid = 7;
+
+// categories: [zh, en]
+var CATS = [
+  ['实验耗材','Lab Materials'],
+  ['车旅费','Transport & Travel'],
+  ['餐费','Meals & Catering'],
+  ['运费','Shipping & Freight'],
+  ['其他','Other (specify below)']
+];
+var ICONS = ['🧪','🚗','🍽','📦','📝'];
+
+var requests = [
+  {id:1,uid:3,cat:0,amount:28,purpose:'购买实验耗材 / Lab consumables',date:'2025-04-24',pay:'instant',status:'approved',note:'',reimb:'done'},
+  {id:2,uid:4,cat:1,amount:156,purpose:'打车去深圳北站 / Taxi to Shenzhen North Station',date:'2025-04-23',pay:'accum',status:'supervisor_pending',note:'已核实 / Verified',reimb:'none'},
+  {id:3,uid:5,cat:2,amount:320,purpose:'课题组聚餐 / Lab dinner',date:'2025-04-22',pay:'accum',status:'pending',note:'',reimb:'none'},
+  {id:4,uid:3,cat:3,amount:18,purpose:'寄样品到北京 / Ship samples to Beijing',date:'2025-04-20',pay:'instant',status:'approved',note:'',reimb:'done'},
+  {id:5,uid:6,cat:4,amount:280,purpose:'3D打印服务费 / 3D printing service fee',date:'2025-04-18',pay:'accum',status:'approved',note:'Verified',reimb:'applied'}
+];
+var nextRid = 6;
+
+var currentUser = null;
+var currentTab = 'home';
+var selPay = 'instant';
+var curFilter = 'all';
+var mReqId=null, mAction=null, mRole=null;
+
+// ── HELPERS ───────────────────────────────────────────────────
+function mById(id){ for(var i=0;i<members.length;i++) if(members[i].id===id) return members[i]; return null; }
+function rById(id){ for(var i=0;i<requests.length;i++) if(requests[i].id===id) return requests[i]; return null; }
+function mName(id){ var m=mById(id); return m ? esc(m.name) : '?'; }
+function catLabel(i){ return ICONS[i]+' '+esc(CATS[i][0])+' / '+esc(CATS[i][1]); }
+function catLabelShort(i){ return ICONS[i]+' '+esc(CATS[i][0])+'<br><span style="font-size:10px;color:var(--text2)">'+esc(CATS[i][1])+'</span>'; }
+function payLabel(p){ return p==='instant' ? '即时打款 / Instant Transfer' : '累积报销 / Accumulated'; }
+function roleLabel(r){ return r==='admin' ? '管理员 / Admin' : '学生 / Student'; }
+
+function statusBadge(s){
+  if(s==='pending') return '<span class="badge bp">待初审 / Pending</span>';
+  if(s==='supervisor_pending') return '<span class="badge bs">待终审 / Awaiting PI</span>';
+  if(s==='approved') return '<span class="badge ba">已通过 / Approved</span>';
+  if(s==='rejected') return '<span class="badge br">已驳回 / Rejected</span>';
+  return '';
+}
+
+// ── LOGIN ─────────────────────────────────────────────────────
+function doLogin(){
+  var name = document.getElementById('login-name').value.trim();
+  var pwd = document.getElementById('login-pwd').value.trim();
+  var found = null;
+  for(var i=0;i<members.length;i++){
+    if(members[i].name===name && members[i].pwd===pwd){ found=members[i]; break; }
+  }
+  if(!found){
+    document.getElementById('login-err').textContent = lang==='zh'
+      ? '姓名或密码错误 / Wrong name or password'
+      : 'Wrong name or password / 姓名或密码错误';
+    return;
+  }
+  document.getElementById('login-err').textContent='';
+  currentUser = found;
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('main-app').style.display='block';
+  document.getElementById('tab-settings').style.display = currentUser.role==='admin' ? '' : 'none';
+  document.getElementById('page-settings').style.display = 'none';
+  updateTopbarUser();
+  switchTab('home');
+}
+
+function doLogout(){
+  currentUser=null;
+  document.getElementById('main-app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('login-name').value='';
+  document.getElementById('login-pwd').value='';
+  document.getElementById('login-err').textContent='';
+}
+
+function updateTopbarUser(){
+  if(!currentUser) return;
+  document.getElementById('tb-user').textContent = esc(currentUser.name) + ' · ' + roleLabel(currentUser.role);
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────
+function switchTab(tab){
+  currentTab=tab;
+  var all=['home','apply','review','records','settings'];
+  for(var i=0;i<all.length;i++){
+    var tEl=document.getElementById('tab-'+all[i]);
+    var pEl=document.getElementById('page-'+all[i]);
+    if(tEl) tEl.classList.remove('active');
+    if(pEl){ pEl.classList.remove('active'); pEl.style.display='none'; }
+  }
+  var at=document.getElementById('tab-'+tab);
+  var ap=document.getElementById('page-'+tab);
+  if(at) at.classList.add('active');
+  if(ap){ ap.classList.add('active'); ap.style.display='block'; }
+  renderPage(tab);
+}
+
+function renderPage(tab){
+  if(tab==='home') renderHome();
+  else if(tab==='apply') renderApply();
+  else if(tab==='review') renderReview();
+  else if(tab==='records') renderRecords();
+  else if(tab==='settings') renderSettings();
+}
+
+// ── HOME ──────────────────────────────────────────────────────
+function renderHome(){
+  if(currentUser.role==='student') renderHomeStudent();
+  else renderHomeAdmin();
+}
+
+function renderHomeStudent(){
+  var uid=currentUser.id;
+  // My pending count
+  var myPending=0;
+  for(var i=0;i<requests.length;i++) if(requests[i].uid===uid&&(requests[i].status==='pending'||requests[i].status==='supervisor_pending')) myPending++;
+  // My approved instant total
+  var myInstant=0; var myInstantCount=0;
+  for(var i=0;i<requests.length;i++) if(requests[i].uid===uid&&requests[i].status==='approved'&&requests[i].pay==='instant'){ myInstant+=requests[i].amount; myInstantCount++; }
+  // My accum not-yet-reimbursed total
+  var myAccum=0;
+  for(var i=0;i<requests.length;i++) if(requests[i].uid===uid&&requests[i].status==='approved'&&requests[i].pay==='accum'&&requests[i].reimb!=='done') myAccum+=requests[i].amount;
+  var accumPct=cfg.threshold>0?Math.min(Math.round(myAccum/cfg.threshold*100),100):0;
+  var canReimb=myAccum>=cfg.threshold;
+  // Check if already applied
+  var accumApplied=false;
+  for(var i=0;i<requests.length;i++) if(requests[i].uid===uid&&requests[i].pay==='accum'&&requests[i].reimb==='applied'){ accumApplied=true; break; }
+
+  // Recent 4 of my requests
+  var myRec=[]; var tmp=requests.slice(); tmp.reverse();
+  for(var i=0;i<tmp.length;i++) if(tmp[i].uid===uid) myRec.push(tmp[i]);
+  myRec=myRec.slice(0,4);
+  var recH='';
+  for(var i=0;i<myRec.length;i++){
+    var r=myRec[i];
+    var payTag=r.pay==='instant'?'<span class="badge" style="background:#f0f2f5;color:var(--text2);">即时 / Instant</span>':'<span class="badge bm">记账 / Accum</span>';
+    recH+='<div class="ri"><div class="rr"><span class="rn">'+catLabel(r.cat)+'</span>'+statusBadge(r.status)+'</div>'+
+      '<div class="rm">¥'+r.amount.toFixed(2)+' · '+r.date+' '+payTag+'</div>'+
+      '<div class="rp">'+esc(r.purpose.length>30?r.purpose.slice(0,30)+'…':r.purpose)+'</div></div>';
+  }
+
+  // Accum status message
+  var accumStatusH='';
+  if(accumApplied){
+    accumStatusH='<div class="hint hg" style="margin-top:10px;">✓ 报销申请已提交，等待管理员处理<br>Reimbursement requested, awaiting admin</div>';
+  } else if(canReimb){
+    accumStatusH='<div class="hint ha" style="margin-top:10px;">🎉 已达到报销门槛，可以前往「申请」提交报销<br>Threshold reached! Go to Apply tab to request reimbursement</div>';
+  } else if(myAccum>0){
+    accumStatusH='<div style="margin-top:10px;font-size:11px;color:var(--text2);">还需累积 / Still need ¥'+(cfg.threshold-myAccum).toFixed(2)+' 可申请报销</div>';
+  }
+
+  document.getElementById('home-c').innerHTML=
+    '<div class="sg">'+
+      '<div class="sc"><div class="sv">'+myPending+'</div><div class="sl">待审批申请<br>My Pending</div></div>'+
+      '<div class="sc"><div class="sv" style="color:var(--green)">'+myInstantCount+'</div><div class="sl">已打款笔数<br>Transfers Done</div></div>'+
+    '</div>'+
+
+    '<div class="card">'+
+      '<div style="font-size:13px;font-weight:700;margin-bottom:10px;">累积报销进度<br><span style="font-size:10px;font-weight:400;color:var(--text2)">Accumulated Reimbursement Progress</span></div>'+
+      '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">'+
+        '<span style="font-size:22px;font-weight:700;color:var(--green);">¥'+myAccum.toFixed(2)+'</span>'+
+        '<span style="font-size:12px;color:var(--text2);">门槛 / Threshold ¥'+cfg.threshold+'</span>'+
+      '</div>'+
+      '<div class="pb"><div class="pf" style="width:'+accumPct+'%;background:'+(canReimb?'#1a6b4a':'#1a6b4a')+'"></div></div>'+
+      '<div style="font-size:11px;color:var(--text2);">'+accumPct+'% · '+(canReimb?'<span style="color:#155724;font-weight:600;">✓ 可申请报销 Ready to reimburse</span>':'还差 ¥'+(cfg.threshold-myAccum).toFixed(2))+'</div>'+
+      accumStatusH+
+    '</div>'+
+
+    '<div class="sec">最近我的申请 / My Recent Requests</div>'+
+    '<div class="card" style="padding:0 16px;">'+(recH||'<div class="empty">暂无申请记录<br>No requests yet</div>')+'</div>'+
+
+    '<div class="sec">审批流程说明 / How It Works</div>'+
+    '<div class="card" style="padding:14px 16px;">'+
+      flow('①','#E1F5EE','#0F6E56','提交申请<br><span style="font-size:10px;font-weight:400;color:var(--text2)">Submit Request</span>','选类别、填金额和用途<br><span style="font-size:10px;color:var(--text3)">Choose category, fill amount & purpose</span>')+
+      '<div class="fl2"></div>'+
+      flow('②','#D1ECF1','#0c5460','管理员审核<br><span style="font-size:10px;font-weight:400;color:var(--text2)">Admin Review</span>','≤¥30 直接通过 / ≤¥30 approved directly')+
+      '<div class="fl2"></div>'+
+      flow('③','#e8d5f7','#5b2d8e','导师终审（>¥30）<br><span style="font-size:10px;font-weight:400;color:var(--text2)">PI Approval (>¥30)</span>','超¥30 需导师签批 / Over ¥30 needs PI')+
+      '<div class="fl2"></div>'+
+      flow('✓','#D4EDDA','#155724','打款或记账<br><span style="font-size:10px;font-weight:400;color:var(--text2)">Transfer or Record</span>','即时打款到账，或累积至门槛后报销<br><span style="font-size:10px;color:var(--text3)">Instant transfer or accumulated reimbursement</span>')+
+    '</div>';
+}
+
+function renderHomeAdmin(){
+  var bal=cfg.balance, spent=cfg.spent, total=cfg.capital;
+  var pct=total>0?Math.round(spent/total*100):0;
+  var pending=0;
+  for(var i=0;i<requests.length;i++) if(requests[i].status==='pending'||requests[i].status==='supervisor_pending') pending++;
+
+  var rec=[]; var tmp=requests.slice(); tmp.reverse();
+  for(var i=0;i<Math.min(5,tmp.length);i++) rec.push(tmp[i]);
+  var recHtml='';
+  for(var i=0;i<rec.length;i++){
+    var r=rec[i];
+    recHtml+='<div class="ri"><div class="rr"><span class="rn">'+mName(r.uid)+'</span>'+statusBadge(r.status)+'</div><div class="rm">'+catLabel(r.cat)+' · ¥'+r.amount.toFixed(2)+' · '+r.date+'</div></div>';
+  }
+
+  document.getElementById('home-c').innerHTML=
+    '<div class="sg">'+
+      '<div class="sc"><div class="sv" style="color:var(--green)">¥'+bal.toLocaleString()+'</div><div class="sl">可用余额<br>Available Balance</div></div>'+
+      '<div class="sc"><div class="sv">'+pending+'</div><div class="sl">待审批<br>Pending Approvals</div></div>'+
+    '</div>'+
+    '<div class="card">'+
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">'+
+        '<span style="font-size:13px;font-weight:700;">年度使用情况<br><span style="font-size:10px;font-weight:400;color:var(--text2)">Annual Fund Usage</span></span>'+
+        '<span style="font-size:11px;color:var(--text2);text-align:right;">¥'+spent.toLocaleString()+'<br>/ ¥'+total.toLocaleString()+'</span>'+
+      '</div>'+
+      '<div class="pb"><div class="pf" style="width:'+Math.min(pct,100)+'%"></div></div>'+
+      '<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text2);">'+
+        '<span>已使用 Used '+pct+'%</span><span>剩余 Remain ¥'+bal.toLocaleString()+'</span>'+
+      '</div>'+
+    '</div>'+
+    '<div class="sec">最近动态 / Recent Activity</div>'+
+    '<div class="card" style="padding:0 16px;">'+(recHtml||'<div class="empty">暂无记录 / No records</div>')+'</div>';
+}
+
+function flow(n,bg,col,title,sub){
+  return '<div class="fs"><div class="fd" style="background:'+bg+';color:'+col+';">'+n+'</div><div><div style="font-size:13px;font-weight:600;line-height:1.5;">'+title+'</div><div style="font-size:11px;color:var(--text2);line-height:1.5;">'+sub+'</div></div></div>';
+}
+
+// ── APPLY ─────────────────────────────────────────────────────
+function renderApply(){
+  var catsHtml='';
+  for(var i=0;i<CATS.length;i++) catsHtml+='<option value="'+i+'">'+ICONS[i]+' '+CATS[i][0]+' / '+CATS[i][1]+'</option>';
+
+  var mine=[]; var tmp=requests.slice(); tmp.reverse();
+  for(var i=0;i<tmp.length;i++) if(tmp[i].uid===currentUser.id) mine.push(tmp[i]);
+  var mineHtml='';
+  for(var i=0;i<mine.length;i++){
+    var r=mine[i];
+    mineHtml+='<div class="ri"><div class="rr"><span class="rn">'+catLabel(r.cat)+'</span>'+statusBadge(r.status)+'</div>'+
+      '<div class="rm">¥'+r.amount.toFixed(2)+' · '+r.date+' · '+payLabel(r.pay)+'</div>'+
+      '<div class="rp">'+esc(r.purpose)+'</div></div>';
+  }
+
+  document.getElementById('apply-c').innerHTML=
+    '<div class="card">'+
+      '<div class="card-title">提交经费申请<br><span style="font-size:11px;font-weight:400;color:var(--text2)">Submit Fund Request</span></div>'+
+      '<div class="fg"><label class="fl">费用类别 / Category</label><select class="fi" id="ap-cat" onchange="catChange()">'+catsHtml+'</select></div>'+
+      '<div id="other-hint" style="display:none;" class="hint ha">请在下方「用途说明」中注明具体费用类型<br>Please specify the expense type in the Purpose field below</div>'+
+      '<div class="fg"><label class="fl">申请金额（元）/ Amount (CNY)</label><input class="fi" type="number" id="ap-amt" placeholder="0.00" min="0.01" step="0.01" oninput="amtChange()"></div>'+
+      '<div id="ap-hint" style="display:none;" class="hint hg"></div>'+
+      '<div class="fg"><label class="fl">用途说明 / Purpose</label><textarea class="fi" id="ap-pur" rows="3" placeholder="请说明用途… / Describe the purpose…"></textarea></div>'+
+      '<div class="fg">'+
+        '<label class="fl">支付方式 / Payment Method</label>'+
+        '<div class="ptog"><div class="pb2 active" id="pb-instant" onclick="selPayMode(\'instant\')">即时打款<br><span style="font-size:10px;">Instant Transfer</span></div><div class="pb2" id="pb-accum" onclick="selPayMode(\'accum\')">累积报销<br><span style="font-size:10px;">Accumulated</span></div></div>'+
+        '<div class="hint hg" id="pay-desc">审批通过后立即转账，余额实时扣减<br>Transfer upon approval, balance deducted immediately</div>'+
+      '</div>'+
+      '<button class="btn-full btn-primary" onclick="submitApp()">提交申请 / Submit Request</button>'+
+    '</div>'+
+    '<div class="sec">我的申请记录 / My Requests</div>'+
+    '<div class="card" style="padding:0 16px;">'+(mineHtml||'<div class="empty">暂无记录 / No records</div>')+'</div>';
+  selPay='instant';
+}
+
+function catChange(){
+  var el=document.getElementById('ap-cat');
+  var hint=document.getElementById('other-hint');
+  if(!el||!hint) return;
+  hint.style.display=(parseInt(el.value)===CATS.length-1)?'block':'none';
+}
+
+function selPayMode(m){
+  selPay=m;
+  var bi=document.getElementById('pb-instant'); var ba=document.getElementById('pb-accum'); var bd=document.getElementById('pay-desc');
+  if(!bi) return;
+  bi.classList.toggle('active',m==='instant'); ba.classList.toggle('active',m==='accum');
+  if(m==='instant') bd.innerHTML='审批通过后立即转账，余额实时扣减<br>Transfer upon approval, balance deducted immediately';
+  else bd.innerHTML='记账后累积，达到门槛后统一报销<br>Recorded, reimbursed when threshold reached';
+}
+
+function amtChange(){
+  var el=document.getElementById('ap-amt'); var hint=document.getElementById('ap-hint');
+  if(!el||!hint) return;
+  var v=parseFloat(el.value);
+  if(!isNaN(v)&&v>0){
+    hint.style.display='block';
+    if(v>30){ hint.className='hint ha'; hint.innerHTML='金额 >¥30：需管理员初审 + 导师终审（两步）<br>Amount >¥30: requires admin review + PI final approval'; }
+    else { hint.className='hint hg'; hint.innerHTML='金额 ≤¥30：仅需管理员初审即可完成<br>Amount ≤¥30: admin review only'; }
+  } else hint.style.display='none';
+}
+
+function submitApp(){
+  var ce=document.getElementById('ap-cat'); var ae=document.getElementById('ap-amt'); var pe=document.getElementById('ap-pur');
+  if(!ce||!ae||!pe) return;
+  var cat=parseInt(ce.value); var amt=parseFloat(ae.value); var pur=pe.value.trim();
+  if(!pur||isNaN(amt)||amt<=0){ showToast('⚠ 请填写完整信息 / Please fill in all fields'); return; }
+  var today=new Date().toISOString().slice(0,10);
+  requests.push({id:nextRid++,uid:currentUser.id,cat:cat,amount:amt,purpose:pur,date:today,pay:selPay,status:'pending',note:'',reimb:'none'});
+  ae.value=''; pe.value=''; var h=document.getElementById('ap-hint'); if(h) h.style.display='none';
+  showToast('✓ 申请已提交 / Request submitted');
+  renderApply(); renderHome();
+}
+
+// ── REVIEW ────────────────────────────────────────────────────
+function renderReview(){
+  var el=document.getElementById('review-c'); if(!el) return;
+  if(currentUser.role==='student'){
+    var mine=[]; var tmp=requests.slice(); tmp.reverse();
+    for(var i=0;i<tmp.length;i++) if(tmp[i].uid===currentUser.id) mine.push(tmp[i]);
+    // Group by status
+    var pending=[]; var inprogress=[]; var done=[]; var rejected=[];
+    for(var i=0;i<mine.length;i++){
+      var r=mine[i];
+      if(r.status==='pending'||r.status==='supervisor_pending') pending.push(r);
+      else if(r.status==='approved') done.push(r);
+      else if(r.status==='rejected') rejected.push(r);
+    }
+    function miniCard(r){
+      var payTag=r.pay==='instant'
+        ?'<span class="badge" style="background:#f0f2f5;color:var(--text2);">即时 / Instant</span>'
+        :'<span class="badge bm">记账 / Accum</span>';
+      var reimbTag='';
+      if(r.pay==='accum'&&r.status==='approved'){
+        if(r.reimb==='done') reimbTag='<span class="badge bm">已报销 / Reimbursed</span>';
+        else if(r.reimb==='applied') reimbTag='<span class="badge bp">报销申请中 / Reimb Processing</span>';
+        else reimbTag='<span class="badge" style="background:#f0f2f5;color:var(--text2);">待报销 / Pending Reimb</span>';
+      }
+      return '<div class="ri"><div class="rr"><span class="rn">'+catLabel(r.cat)+'</span>'+statusBadge(r.status)+'</div>'+
+        '<div class="rm">¥'+r.amount.toFixed(2)+' · '+r.date+' '+payTag+'</div>'+
+        '<div class="rp">'+esc(r.purpose.length>32?r.purpose.slice(0,32)+'…':r.purpose)+'</div>'+
+        (reimbTag?'<div style="margin-top:4px;">'+reimbTag+'</div>':'')+
+        (r.status==='pending'?'<div style="font-size:11px;color:#7a5700;margin-top:4px;">⏳ 等待管理员初审 / Awaiting admin review</div>':'')+
+        (r.status==='supervisor_pending'?'<div style="font-size:11px;color:#5b2d8e;margin-top:4px;">⏳ 等待导师终审 / Awaiting PI approval</div>':'')+
+        '</div>';
+    }
+    var h='';
+    h+='<div class="sec">审批中 / In Review ('+pending.length+')</div>';
+    if(pending.length){ var ph=''; for(var i=0;i<pending.length;i++) ph+=miniCard(pending[i]); h+='<div class="card" style="padding:0 16px;">'+ph+'</div>'; }
+    else h+='<div class="card"><div class="empty">✓ 暂无待审批申请<br>No pending requests</div></div>';
+    h+='<div class="sec">已通过 / Approved ('+done.length+')</div>';
+    if(done.length){ var dh=''; for(var i=0;i<done.length;i++) dh+=miniCard(done[i]); h+='<div class="card" style="padding:0 16px;">'+dh+'</div>'; }
+    else h+='<div class="card"><div class="empty">暂无已通过记录<br>No approved requests yet</div></div>';
+    if(rejected.length){
+      h+='<div class="sec">已驳回 / Rejected ('+rejected.length+')</div>';
+      var rh=''; for(var i=0;i<rejected.length;i++) rh+=miniCard(rejected[i]);
+      h+='<div class="card" style="padding:0 16px;">'+rh+'</div>';
+    }
+    el.innerHTML=h;
+    return;
+  }
+  // admin view
+  var q1=[],q2=[];
+  for(var i=0;i<requests.length;i++){
+    if(requests[i].status==='pending') q1.push(requests[i]);
+    else if(requests[i].status==='supervisor_pending') q2.push(requests[i]);
+  }
+  var h='<div class="sec">待初审 / Pending Admin Review</div>';
+  if(q1.length){ for(var i=0;i<q1.length;i++) h+=reqCard(q1[i],'admin'); }
+  else h+='<div class="card"><div class="empty">✓ 无待审批 / None pending</div></div>';
+  h+='<div class="sec">待导师终审 / Pending PI Approval</div>';
+  if(q2.length){ for(var i=0;i<q2.length;i++) h+=reqCard(q2[i],'sup_view'); }
+  else h+='<div class="card"><div class="empty">✓ 无待审批 / None pending</div></div>';
+  h+='<div class="sec">累积报销管理 / Reimbursement Management</div>';
+  h+=reimbHtml();
+  el.innerHTML=h;
+}
+
+function reqCard(r,role){
+  var noteH=r.note?'<div style="font-size:11px;color:#0c5460;margin-top:4px;">📝 '+esc(r.note)+'</div>':'';
+  var warnH='';
+  if(role==='admin'&&r.amount>30) warnH='<div class="hint ha" style="margin-top:8px;margin-bottom:0;">⚠ 超¥30，通过后转导师终审 / Over ¥30, will forward to PI</div>';
+  var actH='';
+  if(role==='admin'){
+    actH='<div class="ract"><button class="btn btn-no" onclick="openModal2('+r.id+',\'reject\',\'admin\')">驳回 / Reject</button><button class="btn btn-ok" onclick="openModal2('+r.id+',\'approve\',\'admin\')">通过 / Approve →</button></div>';
+  } else if(role==='pi'){
+    actH='<div class="ract"><button class="btn btn-no" onclick="openModal2('+r.id+',\'reject\',\'pi\')">驳回 / Reject</button><button class="btn btn-ok" onclick="openModal2('+r.id+',\'approve\',\'pi\')">终审通过 / Final Approve</button></div>';
+  }
+  return '<div class="card" style="margin-bottom:8px;">'+
+    '<div class="rr"><span class="rn">'+mName(r.uid)+'</span>'+statusBadge(r.status)+'</div>'+
+    '<div class="rm">'+catLabel(r.cat)+' · '+r.date+'</div>'+
+    '<div class="rm">'+payLabel(r.pay)+'</div>'+
+    '<div style="font-size:16px;font-weight:700;color:var(--green);margin:4px 0;">¥'+r.amount.toFixed(2)+'</div>'+
+    '<div class="rp">'+esc(r.purpose)+'</div>'+
+    noteH+warnH+actH+'</div>';
+}
+
+function reimbHtml(){
+  var byStu={};
+  for(var i=0;i<requests.length;i++){
+    var r=requests[i];
+    if(r.status==='approved'&&r.pay==='accum'){
+      if(!byStu[r.uid]) byStu[r.uid]={reqs:[],total:0};
+      byStu[r.uid].reqs.push(r); byStu[r.uid].total+=r.amount;
+    }
+  }
+  var keys=Object.keys(byStu);
+  if(!keys.length) return '<div class="card"><div class="empty">暂无记账记录 / No accumulated records</div></div>';
+  var h='';
+  for(var k=0;k<keys.length;k++){
+    var sid=parseInt(keys[k]); var d=byStu[sid];
+    var pct=Math.min(Math.round(d.total/cfg.threshold*100),100);
+    var allDone=true; var anyApplied=false;
+    for(var i=0;i<d.reqs.length;i++){ if(d.reqs[i].reimb!=='done') allDone=false; if(d.reqs[i].reimb==='applied') anyApplied=true; }
+    var stH='';
+    if(allDone) stH='<span class="badge bm">报销完成 / Reimbursed</span>';
+    else if(anyApplied) stH='<span class="badge bp">学生已申请报销 / Student Requested</span><br><button class="btn btn-ok" style="margin-top:8px;font-size:12px;" onclick="markDone('+sid+')">标记完成 / Mark Done</button>';
+    else if(d.total>=cfg.threshold) stH='<div class="hint ha" style="margin-bottom:0;">已达门槛，等待学生申请报销<br>Threshold reached, awaiting student request</div>';
+    else stH='<div style="font-size:11px;color:var(--text3);">还需累积 / Still need ¥'+(cfg.threshold-d.total).toFixed(2)+'</div>';
+    h+='<div class="ri2">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">'+
+        '<span style="font-size:14px;font-weight:700;">'+mName(sid)+'</span>'+
+        '<span style="font-size:16px;font-weight:700;color:var(--green);">¥'+d.total.toFixed(2)+'</span>'+
+      '</div>'+
+      '<div class="pb"><div class="pf" style="width:'+pct+'%"></div></div>'+
+      '<div style="font-size:11px;color:var(--text2);margin-bottom:8px;">¥'+d.total.toFixed(2)+' / ¥'+cfg.threshold+' 报销门槛 / Threshold</div>'+
+      stH+'</div>';
+  }
+  return h;
+}
+function markDone(sid){
+  for(var i=0;i<requests.length;i++){
+    var r=requests[i];
+    if(r.uid===parseInt(sid)&&r.reimb==='applied') r.reimb='done';
+  }
+  showToast('✓ 已标记报销完成 / Marked as reimbursed'); renderReview();
+}
+
+// ── APPROVAL MODAL ────────────────────────────────────────────
+function openModal2(reqId,action,role){
+  var r=rById(reqId); if(!r) return;
+  mReqId=reqId; mAction=action; mRole=role;
+  document.getElementById('modal-title').innerHTML = action==='approve'
+    ? '确认通过 / Confirm Approval'
+    : '确认驳回 / Confirm Rejection';
+
+  var nextMsg;
+  if(action==='approve'&&role==='admin'&&r.amount>30) nextMsg='→ 转导师终审 / Forward to PI';
+  else if(action==='approve') nextMsg='→ '+(r.pay==='instant'?'已转账，余额实时扣减 / Transferred, balance deducted':'已记账，待累积报销 / Recorded, pending reimbursement');
+  else nextMsg='→ 申请已驳回 / Request rejected';
+
+  var noteH=(role==='admin'&&action==='approve')?'<div class="fg" style="margin-top:12px;"><label class="fl">管理员备注（选填）/ Admin Note (optional)</label><input class="fi" type="text" id="modal-note" placeholder="…"></div>':'';
+
+  document.getElementById('modal-body').innerHTML=
+    '<div style="font-size:13px;color:var(--text2);margin-bottom:6px;">'+mName(r.uid)+' · ¥'+r.amount.toFixed(2)+'</div>'+
+    '<div style="font-size:12px;color:var(--text2);margin-bottom:6px;">'+catLabel(r.cat)+'</div>'+
+    '<div style="font-size:13px;margin-bottom:10px;">'+esc(r.purpose)+'</div>'+
+    '<div class="hint '+(action==='approve'?'hg':'hw')+'">'+nextMsg+'</div>'+noteH;
+
+  document.getElementById('modal-actions').innerHTML=
+    '<button class="btn-full '+(action==='approve'?'btn-primary':'btn-no')+'" onclick="doApproval()">'+(action==='approve'?'确认通过 / Approve':'确认驳回 / Reject')+'</button>'+
+    '<button class="btn-full btn-secondary" onclick="closeModal()" style="margin-top:8px;background:white;color:var(--green);border:1.5px solid var(--green);">取消 / Cancel</button>';
+  openModal();
+}
+
+function doApproval(){
+  var r=rById(mReqId); if(!r) return;
+  var ne=document.getElementById('modal-note'); if(ne) r.note=ne.value.trim();
+  if(mAction==='approve'){
+    if(mRole==='admin'&&r.amount>30){
+      r.status='supervisor_pending';
+      showToast('✓ 已转导师终审 / Forwarded to PI');
+    } else {
+      r.status='approved';
+      if(r.pay==='instant'){ cfg.balance=Math.max(0,cfg.balance-r.amount); cfg.spent+=r.amount; }
+      showToast('✓ 审批通过 / Approved');
+    }
+  } else {
+    r.status='rejected';
+    showToast('已驳回 / Rejected');
+  }
+  closeModal(); renderReview(); renderHome();
+}
+
+// ── RECORDS ───────────────────────────────────────────────────
+var FILTERS=[
+  {k:'all',zh:'全部',en:'All',cat:null},
+  {k:'lab',zh:'实验耗材',en:'Lab',cat:0},
+  {k:'transport',zh:'车旅',en:'Transport',cat:1},
+  {k:'meals',zh:'餐费',en:'Meals',cat:2},
+  {k:'shipping',zh:'运费',en:'Shipping',cat:3},
+  {k:'other',zh:'其他',en:'Other',cat:4}
+];
+
+function renderRecords(){
+  if(currentUser.role==='student') renderRecordsStudent();
+  else renderRecordsAdmin();
+}
+
+function renderRecordsStudent(){
+  var uid=currentUser.id;
+  // Split my approved into instant and accum
+  var myInstant=[]; var myAccum=[];
+  for(var i=0;i<requests.length;i++){
+    var r=requests[i];
+    if(r.uid!==uid) continue;
+    if(r.status==='approved'&&r.pay==='instant') myInstant.push(r);
+    if(r.status==='approved'&&r.pay==='accum') myAccum.push(r);
+  }
+  // Also include pending/rejected for full history
+  var myAll=[];
+  for(var i=0;i<requests.length;i++) if(requests[i].uid===uid) myAll.push(requests[i]);
+  myAll.reverse();
+
+  var accumTotal=0; var accumDone=0; var accumPending=0;
+  for(var i=0;i<myAccum.length;i++){
+    accumTotal+=myAccum[i].amount;
+    if(myAccum[i].reimb==='done') accumDone+=myAccum[i].amount;
+    else accumPending+=myAccum[i].amount;
+  }
+  var accumPct=cfg.threshold>0?Math.min(Math.round(accumPending/cfg.threshold*100),100):0;
+  var canReimb=accumPending>=cfg.threshold;
+  var hasApplied=false;
+  for(var i=0;i<myAccum.length;i++) if(myAccum[i].reimb==='applied'){ hasApplied=true; break; }
+
+  var instTotal=0; for(var i=0;i<myInstant.length;i++) instTotal+=myInstant[i].amount;
+
+  // Accum breakdown rows
+  var accumRows='';
+  var accumRev=myAccum.slice(); accumRev.reverse();
+  for(var i=0;i<accumRev.length;i++){
+    var r=accumRev[i];
+    var rb='';
+    if(r.reimb==='done') rb='<span class="badge bm">已报销 / Reimbursed</span>';
+    else if(r.reimb==='applied') rb='<span class="badge bp">报销中 / Processing</span>';
+    accumRows+='<div class="ri">'+
+      '<div class="rr"><span class="rn">'+catLabel(r.cat)+'</span><span style="font-size:14px;font-weight:700;color:var(--green);">¥'+r.amount.toFixed(2)+'</span></div>'+
+      '<div class="rm">'+r.date+'</div>'+
+      '<div class="rp">'+esc(r.purpose.length>32?r.purpose.slice(0,32)+'…':r.purpose)+'</div>'+
+      '<div style="margin-top:4px;">'+rb+'</div>'+
+    '</div>';
+  }
+
+  // All history rows
+  var histRows='';
+  for(var i=0;i<myAll.length;i++){
+    var r=myAll[i];
+    var payTag=r.pay==='instant'
+      ?'<span class="badge" style="background:#f0f2f5;color:var(--text2);">即时 / Instant</span>'
+      :'<span class="badge bm">记账 / Accum</span>';
+    histRows+='<div class="ri"><div class="rr"><span class="rn">'+catLabel(r.cat)+'</span>'+statusBadge(r.status)+'</div>'+
+      '<div class="rm">¥'+r.amount.toFixed(2)+' · '+r.date+' '+payTag+'</div>'+
+      '<div class="rp">'+esc(r.purpose.length>32?r.purpose.slice(0,32)+'…':r.purpose)+'</div></div>';
+  }
+
+  // Reimb action
+  var reimbAction='';
+  if(hasApplied){
+    reimbAction='<div class="hint hg" style="margin-top:10px;">✓ 报销申请已提交，等待管理员处理<br>Reimbursement requested, awaiting admin</div>';
+  } else if(canReimb){
+    reimbAction='<button class="btn-full btn-primary" style="margin-top:10px;" onclick="studentApplyReimb()">申请报销 / Request Reimbursement</button>';
+  }
+
+  document.getElementById('records-c').innerHTML=
+    // Accum block
+    '<div class="sec">累积报销账单 / Accumulated Reimbursement</div>'+
+    '<div class="card">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">'+
+        '<div>'+
+          '<div style="font-size:13px;font-weight:700;">待报销金额<br><span style="font-size:10px;font-weight:400;color:var(--text2)">Pending Reimbursement</span></div>'+
+        '</div>'+
+        '<div style="font-size:26px;font-weight:700;color:var(--green);">¥'+accumPending.toFixed(2)+'</div>'+
+      '</div>'+
+      '<div class="pb"><div class="pf" style="width:'+accumPct+'%;background:'+(canReimb?'#1a6b4a':'#1a6b4a')+'"></div></div>'+
+      '<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:4px;">'+
+        '<span>'+accumPct+'% 已达门槛 / of threshold</span>'+
+        '<span>门槛 / Threshold ¥'+cfg.threshold+'</span>'+
+      '</div>'+
+      (accumDone>0?'<div style="font-size:11px;color:var(--text3);">已完成报销 / Already reimbursed: ¥'+accumDone.toFixed(2)+'</div>':'')+
+      reimbAction+
+    '</div>'+
+    (accumRows?'<div class="card" style="padding:0 16px;"><div style="font-size:12px;font-weight:600;color:var(--text2);padding:10px 0 0;">记账明细 / Accumulated Items</div>'+accumRows+'</div>':'<div class="card"><div class="empty">暂无记账记录<br>No accumulated records yet</div></div>')+
+
+    // Instant block
+    '<div class="sec">即时打款记录 / Instant Transfers</div>'+
+    (myInstant.length?
+      '<div class="card" style="padding:14px 16px;">'+
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">'+
+          '<span style="font-size:13px;color:var(--text2);">共 / Total '+myInstant.length+' 笔</span>'+
+          '<span style="font-size:16px;font-weight:700;color:var(--green);">¥'+instTotal.toFixed(2)+'</span>'+
+        '</div>'+
+        myInstant.slice().reverse().map(function(r){
+          return '<div class="ri"><div class="rr"><span class="rn">'+catLabel(r.cat)+'</span><span style="font-size:14px;font-weight:700;color:var(--green);">¥'+r.amount.toFixed(2)+'</span></div><div class="rm">'+r.date+'</div><div class="rp">'+esc(r.purpose.length>32?r.purpose.slice(0,32)+'…':r.purpose)+'</div></div>';
+        }).join('')+
+      '</div>'
+    :'<div class="card"><div class="empty">暂无打款记录<br>No instant transfers yet</div></div>')+
+
+    // Full history
+    '<div class="sec">所有申请记录 / All My Requests</div>'+
+    '<div class="card" style="padding:0 16px;">'+(histRows||'<div class="empty">暂无记录 / No records</div>')+'</div>';
+}
+
+function studentApplyReimb(){
+  var uid=currentUser.id;
+  var changed=false;
+  for(var i=0;i<requests.length;i++){
+    var r=requests[i];
+    if(r.uid===uid&&r.status==='approved'&&r.pay==='accum'&&r.reimb==='none'){ r.reimb='applied'; changed=true; }
+  }
+  if(changed){ showToast('✓ 报销申请已提交 / Reimbursement requested'); renderRecords(); renderHome(); }
+}
+
+function renderRecordsAdmin(){
+  var approved=[]; for(var i=0;i<requests.length;i++) if(requests[i].status==='approved') approved.push(requests[i]);
+  var fil=[]; var fc=null;
+  for(var i=0;i<FILTERS.length;i++) if(FILTERS[i].k===curFilter) fc=FILTERS[i].cat;
+  for(var i=0;i<approved.length;i++) if(fc===null||approved[i].cat===fc) fil.push(approved[i]);
+  var total=0; for(var i=0;i<approved.length;i++) total+=approved[i].amount;
+
+  var fH='';
+  for(var i=0;i<FILTERS.length;i++){
+    var f=FILTERS[i];
+    fH+='<span class="ftag'+(curFilter===f.k?' active':'')+'" onclick="setFilter(\''+f.k+'\')">'+f.zh+' / '+f.en+'</span>';
+  }
+
+  var listH=''; var rev=fil.slice().reverse();
+  for(var i=0;i<rev.length;i++){
+    var r=rev[i]; var m=mById(r.uid); var init=m?m.name.charAt(0):'?';
+    var rb=r.reimb==='done'?'<span class="badge bm">已报销 / Reimbursed</span>':'';
+    listH+='<div class="li">'+
+      '<div class="av">'+init+'</div>'+
+      '<div class="lb">'+
+        '<div class="lt"><span class="ln">'+mName(r.uid)+'</span><span class="lamt">¥'+r.amount.toFixed(2)+'</span></div>'+
+        '<div class="ld">'+catLabel(r.cat)+'</div>'+
+        '<div class="ld">'+payLabel(r.pay)+'</div>'+
+        '<div class="ld">'+esc(r.purpose.length>36?r.purpose.slice(0,36)+'…':r.purpose)+'</div>'+
+        '<div class="ldate">'+r.date+' '+rb+'</div>'+
+      '</div></div>';
+  }
+
+  document.getElementById('records-c').innerHTML=
+    '<div class="sg">'+
+      '<div class="sc"><div class="sv" style="color:var(--green)">¥'+total.toFixed(0)+'</div><div class="sl">已批准总额<br>Total Approved</div></div>'+
+      '<div class="sc"><div class="sv">'+approved.length+'</div><div class="sl">已完成笔数<br>Completed</div></div>'+
+    '</div>'+
+    '<div style="margin-bottom:10px;">'+fH+'</div>'+
+    '<div class="card" style="padding:0 16px;">'+(listH||'<div class="empty">暂无记录 / No records</div>')+'</div>';
+}
+function setFilter(f){ curFilter=f; renderRecords(); }
+
+// ── SETTINGS ─────────────────────────────────────────────────
+function renderSettings(){
+  var el=document.getElementById('settings-c'); if(!el) return;
+  var mH='';
+  for(var i=0;i<members.length;i++){
+    var m=members[i];
+    var delBtn=m.id!==currentUser.id?'<button class="btn btn-no" style="font-size:12px;padding:6px 10px;" onclick="deleteMember('+m.id+')">删除 / Del</button>':'<span style="font-size:11px;color:var(--text3);">（当前用户）</span>';
+    mH+='<div class="mi">'+
+      '<div>'+
+        '<div class="mn">'+esc(m.name)+'</div>'+
+        '<div class="md">'+roleLabel(m.role)+' · 密码/Pwd: <code>'+esc(m.pwd)+'</code></div>'+
+      '</div>'+
+      delBtn+
+    '</div>';
+  }
+
+  document.getElementById('settings-c').innerHTML=
+    '<div class="card">'+
+      '<div class="card-title">经费设置<br><span style="font-size:11px;font-weight:400;color:var(--text2)">Fund Settings</span></div>'+
+      '<div class="fg"><label class="fl">初始经费（元）/ Initial Fund (CNY)</label><input class="fi" type="number" id="s-cap" value="'+cfg.capital+'" min="0"></div>'+
+      '<div class="fg"><label class="fl">累积报销门槛（元）/ Reimbursement Threshold (CNY)</label><input class="fi" type="number" id="s-thr" value="'+cfg.threshold+'" min="1"></div>'+
+      '<button class="btn-full btn-primary" onclick="saveSettings()">保存设置 / Save Settings</button>'+
+    '</div>'+
+    '<div class="card">'+
+      '<div class="card-title">成员管理<br><span style="font-size:11px;font-weight:400;color:var(--text2)">Member Management</span></div>'+
+      '<div id="members-list">'+mH+'</div>'+
+      '<button class="btn-full btn-primary" style="margin-top:12px;" onclick="openAddMember()">添加成员 / Add Member +</button>'+
+    '</div>'+
+    '<div class="card">'+
+      '<div class="card-title">修改我的密码<br><span style="font-size:11px;font-weight:400;color:var(--text2)">Change My Password</span></div>'+
+      '<div class="fg"><label class="fl">新密码 / New Password</label><input class="fi" type="text" id="s-newpwd" placeholder="输入新密码 / Enter new password"></div>'+
+      '<button class="btn-full btn-primary" onclick="changePwd()">修改密码 / Update Password</button>'+
+    '</div>';
+}
+
+function saveSettings(){
+  var cap=parseFloat(document.getElementById('s-cap').value);
+  var thr=parseFloat(document.getElementById('s-thr').value);
+  if(isNaN(cap)||cap<0||isNaN(thr)||thr<1){ showToast('⚠ 请填写有效数字 / Invalid number'); return; }
+  cfg.capital=cap; cfg.threshold=thr; cfg.balance=Math.max(0,cap-cfg.spent);
+  showToast('✓ 设置已保存 / Settings saved'); renderHome();
+}
+
+function changePwd(){
+  var el=document.getElementById('s-newpwd'); if(!el) return;
+  var np=el.value.trim();
+  if(!np||np.length<3){ showToast('⚠ 密码至少3位 / Min 3 characters'); return; }
+  currentUser.pwd=np; el.value='';
+  showToast('✓ 密码已修改 / Password updated'); renderSettings();
+}
+
+function openAddMember(){
+  document.getElementById('modal-title').innerHTML='添加成员<br><span style="font-size:13px;font-weight:400;color:var(--text2)">Add Member</span>';
+  document.getElementById('modal-body').innerHTML=
+    '<div class="fg"><label class="fl">姓名 / Name</label><input class="fi" type="text" id="nm-n" placeholder="姓名 / Name"></div>'+
+    '<div class="fg"><label class="fl">密码 / Password</label><input class="fi" type="text" id="nm-p" placeholder="初始密码 / Initial password"></div>'+
+    '<div class="fg"><label class="fl">角色 / Role</label>'+
+      '<select class="fi" id="nm-r">'+
+        '<option value="student">学生 / Student</option>'+
+        '<option value="admin">管理员 / Admin</option>'+
+      '</select>'+
+    '</div>';
+  document.getElementById('modal-actions').innerHTML=
+    '<button class="btn-full btn-primary" onclick="addMember()">添加 / Add</button>'+
+    '<button class="btn-full" style="margin-top:8px;background:white;color:var(--green);border:1.5px solid var(--green);" onclick="closeModal()">取消 / Cancel</button>';
+  openModal();
+}
+
+function addMember(){
+  var n=document.getElementById('nm-n').value.trim();
+  var p=document.getElementById('nm-p').value.trim();
+  var r=document.getElementById('nm-r').value;
+  if(!n||!p){ showToast('⚠ 请填写完整 / Fill all fields'); return; }
+  for(var i=0;i<members.length;i++){ if(members[i].name===n){ showToast('⚠ 姓名已存在 / Name already exists'); return; } }
+  members.push({id:nextMid++,name:n,pwd:p,role:r});
+  closeModal(); renderSettings(); showToast('✓ 成员已添加 / Member added');
+}
+
+function deleteMember(id){
+  if(id===currentUser.id){ showToast('⚠ 不能删除自己 / Cannot delete yourself'); return; }
+  for(var i=0;i<members.length;i++){ if(members[i].id===id){ members.splice(i,1); break; } }
+  renderSettings(); showToast('成员已删除 / Member removed');
+}
+</script>
+</body>
+</html>
